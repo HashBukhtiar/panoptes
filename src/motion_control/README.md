@@ -7,16 +7,18 @@ ROS 2 node responsible for converting camera orientation commands into joint com
 ### Build
 
 ```bash
-colcon build --packages-select motion_control
-source install/setup.bash
+source scripts/setup.sh [ros_distro]
+source scripts/build.sh [package_name] [--demo]
 ```
 
-Alternatively, use the project scripts:
+`setup.sh` sources the selected ROS 2 distribution. `build.sh` builds the whole workspace by default, or builds the named package and its dependencies with `package_name`; pass `--demo` to enable `BUILD_DEMO`. For example:
 
 ```bash
-source scripts/setup.sh
-./scripts/build.sh
+source scripts/setup.sh lyrical
+source scripts/build.sh motion_control
 ```
+
+The build script sources `install/setup.bash` automatically after a successful build.
 
 ### Run
 
@@ -121,26 +123,20 @@ GTest unit tests are located in `test/`.
 Run the tests:
 
 ```bash
-colcon test --packages-select motion_control
-colcon test-result --verbose
+./scripts/test.sh [package_name]
 ```
 
-Alternatively:
-
-```bash
-source scripts/setup.sh
-./scripts/test.sh
-```
+`test.sh` runs tests for the whole workspace by default, or only the selected package when `package_name` is supplied.
 
 ## 6. Demo
 
 The optional demo executables in `demo/` provide synthetic operator and actuator nodes for end-to-end testing. They are not built by default.
 
-Build the package with the demo:
+Build the package with the demo using the project script:
 
 ```bash
-colcon build --packages-select motion_control --cmake-args -DBUILD_DEMO=ON
-source install/setup.bash
+source scripts/setup.sh lyrical
+source scripts/build.sh motion_control --demo
 ```
 
 Run the motion control node and the two demo nodes in separate terminals:
@@ -159,4 +155,13 @@ The `version` parameter controls the test scenario:
 - `invalid`: Temporarily publishes a `NaN` command or joint-state value to test input validation.
 - `old`: Publishes commands or joint states with timestamps one second in the past to test stale-data handling.
 
-Run `dummy_operator` and `dummy_actuator` with the same or different versions to exercise each scenario independently.
+Finally, `demo/visualizer.py` subscribes to `joint_command` and plots the yaw, pitch, and roll positions over a rolling 10-second window. The plot runs for 15 seconds.
+
+After building and sourcing the workspace, run the visualizer in a separate terminal:
+
+```bash
+cd src/motion_control/demo/
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python3 visualizer.py
+```

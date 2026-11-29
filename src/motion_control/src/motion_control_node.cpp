@@ -188,8 +188,21 @@ void MotionControlNode::on_camera_command(const CameraOrientationCommand::Shared
 
     if (!joint_angles ||
         !validation::valid_joint_positions(*joint_angles, JOINT_MIN_RAD_, JOINT_MAX_RAD_)) {
-        alerter_.raise(
-            "[WARN] kinematics library made invalid transformation, dropping this message");
+        // alerter_.raise(
+        //     "[WARN] kinematics library made invalid transformation, dropping this message");
+
+        std::string message =
+            "[WARN] kinematics library made invalid transformation, dropping this message: "
+            "joint angles=[";
+        if (joint_angles) {
+            for (const auto& angle : *joint_angles) {
+                message += std::to_string(angle) + " ";
+            }
+        } else {
+            message += "nullopt";
+        }
+        message += "]";
+        alerter_.raise(message);
         return;
     }
 
