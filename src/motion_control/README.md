@@ -131,3 +131,32 @@ Alternatively:
 source scripts/setup.sh
 ./scripts/test.sh
 ```
+
+## 6. Demo
+
+The optional demo executables in `demo/` provide synthetic operator and actuator nodes for end-to-end testing. They are not built by default.
+
+Build the package with the demo:
+
+```bash
+colcon build --packages-select motion_control --cmake-args -DBUILD_DEMO=ON
+source install/setup.bash
+```
+
+Run the motion control node and the two demo nodes in separate terminals:
+
+```bash
+ros2 run motion_control motion_control_node
+ros2 run motion_control dummy_operator --ros-args -p version:=<valid, invalid, old>
+ros2 run motion_control dummy_actuator --ros-args -p version:=<valid, invalid, old>
+```
+
+`dummy_operator` publishes continuously changing absolute camera orientation commands on `camera_orientation_command`. `dummy_actuator` subscribes to `joint_command` and publishes the resulting positions as `joint_state`.
+
+The `version` parameter controls the test scenario:
+
+- `valid`: Publishes valid commands and joint states.
+- `invalid`: Temporarily publishes a `NaN` command or joint-state value to test input validation.
+- `old`: Publishes commands or joint states with timestamps one second in the past to test stale-data handling.
+
+Run `dummy_operator` and `dummy_actuator` with the same or different versions to exercise each scenario independently.
