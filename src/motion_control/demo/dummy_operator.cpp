@@ -3,11 +3,12 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <stdexcept>
+#include <string>
 
 #include "interfaces/msg/camera_orientation_command.hpp"
 #include "rclcpp/rclcpp.hpp"
 
-using namespace std::chrono_literals;
 using CameraOrientationCommand = interfaces::msg::CameraOrientationCommand;
 
 namespace {
@@ -16,11 +17,11 @@ constexpr double kStartDelay_s = 3.0;
 constexpr double kPitchScale = 0.5;
 constexpr double kRollScale = 0.2;
 
-/* Chosen peak speed is derivative of 0.3sin(2pi/5 * t) = 0.38s (under speed limit) */
+/* Chosen max speed is derivative of 0.3sin(2pi/5 * t) = 0.38 rad/s (under speed limit) */
 constexpr double kSineAmplitude_rad = 0.3;
 constexpr double kSinePeriod_s = 5.0;
 
-/* Chosen peak speed is 1 rad/s (over speed limit) */
+/* Chosen max speed is 1 rad/s (over speed limit) */
 constexpr double kLinearPeak_rad = 0.75;
 constexpr double kLinearDuration_s = 3.0;
 
@@ -61,6 +62,12 @@ constexpr std::array<StageSpec, 8> kStages{{
 class DummyOperator : public rclcpp::Node {
    public:
     DummyOperator() : Node("dummy_operator") {
+        declare_parameter("test_mode", "nominal");
+        test_mode_ = get_parameter("test_mode").as_string();
+        if (test_mode_ != "nominal" && test_mode_ != "stress_test") {
+            throw std::invalid_argument("test_mode must be 'nominal' or 'stress_test'");
+        }
+
         publisher_ = create_publisher<interfaces::msg::CameraOrientationCommand>(
             "camera_orientation_command", rclcpp::QoS(1).best_effort());
 
@@ -74,6 +81,8 @@ class DummyOperator : public rclcpp::Node {
     }
 
    private:
+    std::string test_mode_;
+
     rclcpp::Time start_time_;
     rclcpp::Publisher<CameraOrientationCommand>::SharedPtr publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
@@ -153,42 +162,46 @@ class DummyOperator : public rclcpp::Node {
         msg.mode = 0;
         msg.is_absolute = true;
 
-        /* Wait out the start delay, then find the current stage and the time since it started */
         const double elapsed = (now() - start_time_).seconds();
-        if (elapsed < kStartDelay_s) {
-            return;
-        }
-        double t = std::fmod(elapsed - kStartDelay_s, cycle_duration_s_);
 
-        size_t index = 0;
-        while (index + 1 < kStages.size() && t >= kStages[index].duration_s) {
-            t -= kStages[index].duration_s;
-            ++index;
-        }
-
-        if (index != stage_index_) {
-            stage_index_ = index;
-            RCLCPP_INFO(get_logger(), "Stage: %s", kStages[index].name);
-        }
-
-        switch (kStages[index].stage) {
-            case Stage::kSine:
-                fill_sine(msg, t);
-                break;
-            case Stage::kLinear:
-                fill_linear(msg, t);
-                break;
-            case Stage::kInvalid:
-                fill_invalid(msg, t);
-                break;
-            case Stage::kStale:
-                fill_stale(msg, t);
-                break;
-            case Stage::kPauseAfterSine:
-            case Stage::kPauseAfterLinear:
-            case Stage::kPauseAfterInvalid:
-            case Stage::kPauseAfterStale:
+        if (test_mode_ == "nominal") {
+            fill_sine(msg, elapsed);
+        } else {
+            if (elapsed < kStartDelay_s) {
                 return;
+            }
+            double t = std::fmod(elapsed - kStartDelay_s, cycle_duration_s_);
+
+            size_t index = 0;
+            while (index + 1 < kStages.size() && t >= kStages[index].duration_s) {
+                t -= kStages[index].duration_s;
+                ++index;
+            }
+
+            if (index != stage_index_) {
+                stage_index_ = index;
+                RCLCPP_INFO(get_logger(), "Stage: %s", kStages[index].name);
+            }
+
+            switch (kStages[index].stage) {
+                case Stage::kSine:
+                    fill_sine(msg, t);
+                    break;
+                case Stage::kLinear:
+                    fill_linear(msg, t);
+                    break;
+                case Stage::kInvalid:
+                    fill_invalid(msg, t);
+                    break;
+                case Stage::kStale:
+                    fill_stale(msg, t);
+                    break;
+                case Stage::kPauseAfterSine:
+                case Stage::kPauseAfterLinear:
+                case Stage::kPauseAfterInvalid:
+                case Stage::kPauseAfterStale:
+                    return;
+            }
         }
 
         publisher_->publish(msg);

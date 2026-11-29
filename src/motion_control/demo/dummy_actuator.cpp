@@ -1,7 +1,12 @@
+#include <array>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "interfaces/msg/joint_command.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -10,11 +15,41 @@
 using JointCommand = interfaces::msg::JointCommand;
 using JointState = sensor_msgs::msg::JointState;
 
+namespace {
+enum class Stage {
+    kNormal,
+    kInvalidBrief,
+    kNormalAfterBrief,
+    kInvalidLengthy,
+    kNormalAfterLengthy,
+    kInvalidNonRecoverable
+};
+
+struct StageSpec {
+    Stage stage;
+    const char* name;
+    double duration_s;
+    bool invalid;
+};
+
+constexpr std::array<StageSpec, 6> kStages{{
+    {Stage::kNormal, "normal", 5.0, false},
+    {Stage::kInvalidBrief, "brief invalid", 0.25, true},
+    {Stage::kNormalAfterBrief, "normal", 1.0, false},
+    {Stage::kInvalidLengthy, "lengthy invalid", 1.0, true},
+    {Stage::kNormalAfterLengthy, "normal", 1.0, false},
+    {Stage::kInvalidNonRecoverable, "non-recoverable invalid", 3.0, true},
+}};
+}  // namespace
+
 class DummyActuator : public rclcpp::Node {
    public:
     DummyActuator() : Node("dummy_actuator") {
-        declare_parameter("version", "valid");
-        version_ = get_parameter("version").as_string();
+        declare_parameter("test_mode", "nominal");
+        test_mode_ = get_parameter("test_mode").as_string();
+        if (test_mode_ != "nominal" && test_mode_ != "stress_test") {
+            throw std::invalid_argument("test_mode must be 'nominal' or 'stress_test'");
+        }
 
         subscription_ = create_subscription<JointCommand>(
             "joint_command", rclcpp::QoS(1).best_effort(),
@@ -22,13 +57,17 @@ class DummyActuator : public rclcpp::Node {
 
         publisher_ = create_publisher<JointState>("joint_state", rclcpp::QoS(1).best_effort());
 
+        for (const auto& spec : kStages) {
+            cycle_duration_s_ += spec.duration_s;
+        }
+
         start_time_ = now();
         timer_ = create_wall_timer(std::chrono::duration<double>(1.0 / 90.0),
                                    [this]() { publish_state(); });
     }
 
    private:
-    std::string version_;
+    std::string test_mode_;
 
     rclcpp::Time start_time_;
     rclcpp::Subscription<JointCommand>::SharedPtr subscription_;
@@ -36,6 +75,10 @@ class DummyActuator : public rclcpp::Node {
     rclcpp::TimerBase::SharedPtr timer_;
 
     std::vector<double> positions_{0.0, 0.0, 0.0};
+
+    double cycle_duration_s_ = 0.0;
+    size_t stage_index_ = kStages.size();
+
     size_t receive_log_counter_ = 0;
     size_t publish_log_counter_ = 0;
 
@@ -50,7 +93,6 @@ class DummyActuator : public rclcpp::Node {
                 }
                 position << msg->position[i];
             }
-
             RCLCPP_INFO(get_logger(), "Received joint command: position=[%s]",
                         position.str().c_str());
             receive_log_counter_ = 0;
@@ -62,16 +104,23 @@ class DummyActuator : public rclcpp::Node {
         msg.header.stamp = now();
         msg.position = positions_;
 
-        const double t = (now() - start_time_).seconds();
+        if (test_mode_ == "stress_test") {
+            double t = std::fmod((now() - start_time_).seconds(), cycle_duration_s_);
 
-        if (version_ == "invalid" && t >= 1.0 && t < 1.1) {
-            /* Publishes invalid states from t=1 to t=1.1 */
-            if (!msg.position.empty()) {
+            size_t index = 0;
+            while (index + 1 < kStages.size() && t >= kStages[index].duration_s) {
+                t -= kStages[index].duration_s;
+                ++index;
+            }
+
+            if (index != stage_index_) {
+                stage_index_ = index;
+                RCLCPP_INFO(get_logger(), "Stage: %s", kStages[index].name);
+            }
+
+            if (kStages[index].invalid && !msg.position.empty()) {
                 msg.position[0] = std::numeric_limits<double>::quiet_NaN();
             }
-        } else if (version_ == "old") {
-            /* Publishes stale states permanently */
-            msg.header.stamp = now() - rclcpp::Duration::from_seconds(1);
         }
 
         publisher_->publish(msg);
