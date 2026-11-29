@@ -8,26 +8,34 @@ from matplotlib.animation import FuncAnimation
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 
-from interfaces.msg import JointCommand
+from interfaces.msg import CameraOrientationCommand, JointCommand
 
-AXES = ["yaw", "pitch", "roll"]
-WINDOW_S = 10.0
+JOINT_COMMAND_AXES = ["yaw", "pitch", "roll"]
+CAMERA_ORIENTATION_COMMAND_AXES = ["yaw", "pitch", "roll"]
 MAX_SAMPLES = 2000
-PLOT_PERIOD_MS = 50
 
-DURATION_S = 15.0
+PLOT_PERIOD_MS = 50
+PLOT_XLIM_S = 10.0
+PLOT_DURATION_S = 20.0
 
 class VisualizerNode(Node):
     def __init__(self):
         super().__init__("visualizer")
 
-        self.lock = threading.Lock()
+        self.lock = threading.Lock() # lock needed since listener_node is modifying lists, plotting thread is reading from them
         self.t0 = self.clock_seconds()
-        self.times = deque(maxlen=MAX_SAMPLES)
-        self.positions = [deque(maxlen=MAX_SAMPLES) for _ in AXES]
+
+        self.joint_command_times = deque(maxlen=MAX_SAMPLES)
+        self.joint_command_positions = [deque(maxlen=MAX_SAMPLES) for _ in JOINT_COMMAND_AXES]
+
+        self.camera_orientation_command_times = deque(maxlen=MAX_SAMPLES)
+        self.camera_orientation_command_angles = [deque(maxlen=MAX_SAMPLES) for _ in CAMERA_ORIENTATION_COMMAND_AXES]
 
         qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT)
-        self.create_subscription(JointCommand, "joint_command", self.on_command, qos)
+        self.create_subscription(JointCommand, "joint_command", self.on_joint_command, qos)
+        self.create_subscription(
+            CameraOrientationCommand, "camera_orientation_command", self.on_camera_orientation_command, qos
+        )
 
     def clock_seconds(self):
         return self.get_clock().now().nanoseconds * 1e-9
@@ -35,40 +43,59 @@ class VisualizerNode(Node):
     def elapsed(self):
         return self.clock_seconds() - self.t0
 
-    def on_command(self, msg):
+    def on_joint_command(self, msg):
         with self.lock:
-            self.times.append(self.elapsed())
-            for axis_positions, position in zip(self.positions, msg.position):
-                axis_positions.append(position)
+            self.joint_command_times.append(self.elapsed()) # when command was received
+            for axis_positions, position in zip(self.joint_command_positions, msg.position):
+                axis_positions.append(position) # what command was received (per axis)
 
-    def snapshot(self):
+    def on_camera_orientation_command(self, msg):
         with self.lock:
-            return list(self.times), [list(p) for p in self.positions]
+            self.camera_orientation_command_times.append(self.elapsed()) # when command was received
+            for axis_angles, angle in zip(self.camera_orientation_command_angles, (msg.yaw, msg.pitch, msg.roll)):
+                axis_angles.append(angle) # what command was received (per axis)
+
+    def joint_command_snapshot(self):
+        with self.lock:
+            return list(self.joint_command_times), [list(p) for p in self.joint_command_positions]
+
+    def camera_orientation_command_snapshot(self):
+        with self.lock:
+            return list(self.camera_orientation_command_times), [list(a) for a in self.camera_orientation_command_angles]
 
 def main():
     rclpy.init()
-    node = VisualizerNode()
-    threading.Thread(target=rclpy.spin, args=(node,), daemon=True).start()
+    listener_node = VisualizerNode()
+    threading.Thread(target=rclpy.spin, args=(listener_node,), daemon=True).start()
 
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.set_title("joint_command (position)")
+    ax.set_title("joint_command (solid) vs camera_orientation_command (dashed)")
     ax.set_xlabel("time (s)")
     ax.set_ylabel("angle (rad)")
-    lines = [ax.plot([], [], label=axis)[0] for axis in AXES]
+    joint_command_lines = [ax.plot([], [], label=f"{axis} (joint_command)")[0] for axis in JOINT_COMMAND_AXES]
+    camera_orientation_command_lines = [
+        ax.plot([], [], color=joint_command_line.get_color(), linestyle="--",
+                label=f"{axis} (camera_orientation_command)")[0]
+        for axis, joint_command_line in zip(CAMERA_ORIENTATION_COMMAND_AXES, joint_command_lines)
+    ]
     ax.legend(loc="upper right")
 
     def update(_):
-        times, positions = node.snapshot()
-        for line, axis_positions in zip(lines, positions):
-            line.set_data(times, axis_positions)
+        joint_command_times, joint_command_positions = listener_node.joint_command_snapshot()
+        for line, axis_positions in zip(joint_command_lines, joint_command_positions):
+            line.set_data(joint_command_times, axis_positions)
 
-        now = node.elapsed()
-        ax.set_xlim(now - WINDOW_S, now)
+        camera_orientation_command_times, camera_orientation_command_angles = listener_node.camera_orientation_command_snapshot()
+        for line, axis_angles in zip(camera_orientation_command_lines, camera_orientation_command_angles):
+            line.set_data(camera_orientation_command_times, axis_angles)
+
+        now = listener_node.elapsed()
+        ax.set_xlim(now - PLOT_XLIM_S, now)
         ax.relim()
         ax.autoscale_view(scalex=False, scaley=True)
 
     def stop_animation():
-        if node.elapsed() >= DURATION_S:
+        if listener_node.elapsed() >= PLOT_DURATION_S:
             anim.event_source.stop()
             timer.stop()
             return False
@@ -83,7 +110,7 @@ def main():
     try:
         plt.show()
     finally:
-        print("Shutting down visualizer.py's ROS2 node...")
+        print("Shutting down visualizer.py's ROS2 listener_node...")
         rclpy.shutdown()
 
 if __name__ == "__main__":
