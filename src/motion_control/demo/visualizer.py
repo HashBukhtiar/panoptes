@@ -12,11 +12,10 @@ from interfaces.msg import CameraOrientationCommand, JointCommand
 
 JOINT_COMMAND_AXES = ["yaw", "pitch", "roll"]
 CAMERA_ORIENTATION_COMMAND_AXES = ["yaw", "pitch", "roll"]
-MAX_SAMPLES = 2000
+MAX_SAMPLES = 5000
 
 PLOT_PERIOD_MS = 50
-PLOT_XLIM_S = 10.0
-PLOT_DURATION_S = 20.0
+PLOT_XLIM_S = 25.0
 
 class VisualizerNode(Node):
     def __init__(self):
@@ -74,11 +73,10 @@ def main():
     ax.set_ylabel("angle (rad)")
     joint_command_lines = [ax.plot([], [], label=f"{axis} (joint_command)")[0] for axis in JOINT_COMMAND_AXES]
     camera_orientation_command_lines = [
-        ax.plot([], [], color=joint_command_line.get_color(), linestyle="--",
+        ax.step([], [], color=joint_command_line.get_color(), linestyle="--",
                 label=f"{axis} (camera_orientation_command)")[0]
         for axis, joint_command_line in zip(CAMERA_ORIENTATION_COMMAND_AXES, joint_command_lines)
     ]
-    ax.legend(loc="upper right")
 
     def update(_):
         joint_command_times, joint_command_positions = listener_node.joint_command_snapshot()
@@ -94,18 +92,7 @@ def main():
         ax.relim()
         ax.autoscale_view(scalex=False, scaley=True)
 
-    def stop_animation():
-        if listener_node.elapsed() >= PLOT_DURATION_S:
-            anim.event_source.stop()
-            timer.stop()
-            return False
-        return True
-
     anim = FuncAnimation(fig, update, interval=PLOT_PERIOD_MS, cache_frame_data=False)
-
-    timer = fig.canvas.new_timer(interval=100)
-    timer.add_callback(stop_animation)
-    timer.start()
 
     try:
         plt.show()
