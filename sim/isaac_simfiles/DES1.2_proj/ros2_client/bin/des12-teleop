@@ -1,0 +1,4 @@
+#!/bin/bash
+# Keyboard teleop window (flight-sim controls) for the DES1.2 simulation.
+source /opt/ros/jazzy/setup.bash
+exec python3 /opt/des12/des12_teleop.py "$@"

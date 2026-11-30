@@ -1,0 +1,23 @@
+# ROS 2 Jazzy client container for the TWIST2 simulation (Docker Desktop on Windows with WSLg).
+#
+#   docker compose -f scripts/proj/ros2_client/docker-compose.yml up -d --build
+#
+# The container runs the Zenoh router; the simulation connects to it on localhost:7447.
+services:
+  ros:
+    build: .
+    image: twist2-ros-client:jazzy
+    container_name: twist2-ros
+    init: true # reap exited GUI processes
+    ports:
+      - "7447:7447"
+    environment:
+      # GUI windows (teleop, camera viewer) through WSLg
+      - DISPLAY=:0
+      - WAYLAND_DISPLAY=wayland-0
+      - XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+      - PULSE_SERVER=/mnt/wslg/PulseServer
+    volumes:
+      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+      - /run/desktop/mnt/host/wslg:/mnt/wslg
+    restart: unless-stopped

@@ -1,0 +1,4 @@
+#!/bin/bash
+# Show the robot's eye camera.
+source /opt/ros/jazzy/setup.bash
+exec ros2 run rqt_image_view rqt_image_view /twist2/eye/image_raw

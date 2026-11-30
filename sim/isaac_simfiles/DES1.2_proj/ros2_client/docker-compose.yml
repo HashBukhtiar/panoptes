@@ -1,0 +1,23 @@
+# ROS 2 Jazzy (Ubuntu 24.04) client container for the DES1.2 simulation (Docker Desktop on Windows with WSLg).
+#
+#   docker compose -f scripts/DES1.2_proj/ros2_client/docker-compose.yml up -d --build
+#
+# The container runs the Zenoh router; the simulation connects to it on localhost:7447.
+services:
+  ros:
+    build: .
+    image: des12-ros-client:jazzy
+    container_name: des12-ros
+    init: true # reap exited GUI processes
+    ports:
+      - "7447:7447"
+    environment:
+      # GUI windows (teleop, camera viewer) through WSLg
+      - DISPLAY=:0
+      - WAYLAND_DISPLAY=wayland-0
+      - XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+      - PULSE_SERVER=/mnt/wslg/PulseServer
+    volumes:
+      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+      - /run/desktop/mnt/host/wslg:/mnt/wslg
+    restart: unless-stopped

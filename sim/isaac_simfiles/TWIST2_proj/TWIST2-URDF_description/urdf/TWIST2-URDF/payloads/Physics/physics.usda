@@ -1,0 +1,140 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    defaultPrim = "TWIST2_URDF"
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+over "TWIST2_URDF"
+{
+    over "Physics"
+    {
+        def PhysicsRevoluteJoint "yaw_pinion_joint" (
+            prepend apiSchemas = ["NewtonJointAPI", "NewtonMimicAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            float drive:angular:physics:maxForce = 100
+            rel newton:mimicJoint = </TWIST2_URDF/Physics/yaw_joint>
+            float newton:velocityLimit = 5729.578
+            uniform token physics:axis = "Z"
+            custom rel physics:body0
+            append rel physics:body0 = </TWIST2_URDF/Geometry/base_link>
+            custom rel physics:body1
+            append rel physics:body1 = </TWIST2_URDF/Geometry/base_link/yaw_gear_1_1>
+            point3f physics:localPos0 = (0.130435, 0.052395, 0.037577)
+            point3f physics:localPos1 = (130.435, 52.394997, 37.577)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -89.999985
+            float physics:upperLimit = 89.999985
+            custom float urdf:limit:effort = 100
+        }
+
+        def PhysicsRevoluteJoint "yaw_joint" (
+            prepend apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            float drive:angular:physics:maxForce = 100
+            float newton:velocityLimit = 5729.578
+            uniform token physics:axis = "Z"
+            custom rel physics:body0
+            append rel physics:body0 = </TWIST2_URDF/Geometry/base_link>
+            custom rel physics:body1
+            append rel physics:body1 = </TWIST2_URDF/Geometry/base_link/yaw_gear_2_1>
+            point3f physics:localPos0 = (0.151435, 0.052395, 0.039377)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0, -1, 0, 0)
+            quatf physics:localRot1 = (0, -1, 0, 0)
+            float physics:lowerLimit = -89.999985
+            float physics:upperLimit = 89.999985
+            custom float urdf:limit:effort = 100
+        }
+
+        def PhysicsRevoluteJoint "pitch_joint" (
+            prepend apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            float drive:angular:physics:maxForce = 100
+            float newton:velocityLimit = 5729.578
+            uniform token physics:axis = "Y"
+            custom rel physics:body0
+            append rel physics:body0 = </TWIST2_URDF/Geometry/base_link/yaw_gear_2_1>
+            custom rel physics:body1
+            append rel physics:body1 = </TWIST2_URDF/Geometry/base_link/yaw_gear_2_1/camera_plate_1>
+            point3f physics:localPos0 = (0, 0.004, 0.019)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0, -1, 0, 0)
+            quatf physics:localRot1 = (0, -1, 0, 0)
+            float physics:lowerLimit = -75
+            float physics:upperLimit = 34.999985
+            custom float urdf:limit:effort = 100
+        }
+
+        def PhysicsFixedJoint "root_joint"
+        {
+            custom rel physics:body0
+            append rel physics:body0 = </TWIST2_URDF>
+            custom rel physics:body1
+            append rel physics:body1 = </TWIST2_URDF/Geometry/base_link>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+    }
+
+    over "Geometry"
+    {
+        over "base_link" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+        )
+        {
+            double[] newton:inertia = [0.000205, 0.000757, 0.000869, -0.000048, -0.000104, -0.000012]
+            bool newton:selfCollisionEnabled = 0
+            point3f physics:centerOfMass = (0.09667377, 0.055706087, 0.016092202)
+            float3 physics:diagonalInertia = (0.0001848502, 0.0007610716, 0.00088507816)
+            float physics:mass = 0.42229483
+            quatf physics:principalAxes = (0.99607, 0.01519879, -0.075225435, 0.04421105)
+
+            over "yaw_gear_1_1" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+            )
+            {
+                double[] newton:inertia = [0.000001, 0.000001, 0.000001, 0, 0, 0]
+                point3f physics:centerOfMass = (1.9248874e-7, 3.678497e-7, 0.0028752442)
+                float3 physics:diagonalInertia = (0.000001, 0.000001, 0.000001)
+                float physics:mass = 0.014683456
+                quatf physics:principalAxes = (1, 0, 0, 0)
+            }
+
+            over "yaw_gear_2_1" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+            )
+            {
+                double[] newton:inertia = [0.000004, 0.000008, 0.000007, 0, 0, 0]
+                point3f physics:centerOfMass = (-0.0009033772, -0.00031111462, 0.01196596)
+                float3 physics:diagonalInertia = (0.000004, 0.000007, 0.000008)
+                float physics:mass = 0.033192314
+                quatf physics:principalAxes = (0.70710677, 0.70710677, 0, 0)
+
+                over "camera_plate_1" (
+                    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+                )
+                {
+                    double[] newton:inertia = [0.000796, 0.000302, 0.000879, 0.000056, -0.000004, -0.000005]
+                    point3f physics:centerOfMass = (-0.0026997037, 0.002134347, 0.03959813)
+                    float3 physics:diagonalInertia = (0.00029569629, 0.0008020021, 0.00087930163)
+                    float physics:mass = 0.9534531
+                    quatf physics:principalAxes = (0.016691633, 0.6664345, 0.7449746, 0.024477864)
+                }
+            }
+        }
+    }
+}
+

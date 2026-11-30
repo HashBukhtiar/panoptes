@@ -1,0 +1,5 @@
+#!/bin/bash
+# Zenoh router for ROS 2. Listens on all IPv4 interfaces so the published port reaches the simulation on the host.
+source /opt/ros/jazzy/setup.bash
+export ZENOH_CONFIG_OVERRIDE='listen/endpoints=["tcp/0.0.0.0:7447"]'
+exec ros2 run rmw_zenoh_cpp rmw_zenohd

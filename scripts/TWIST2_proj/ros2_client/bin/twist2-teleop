@@ -1,0 +1,4 @@
+#!/bin/bash
+# Keyboard teleop window (flight-sim controls) for the TWIST2 simulation.
+source /opt/ros/jazzy/setup.bash
+exec python3 /opt/twist2/twist2_teleop.py "$@"

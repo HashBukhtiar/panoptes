@@ -1,0 +1,139 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    defaultPrim = "DES1_2_URDF"
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+over "DES1_2_URDF" (
+    prepend apiSchemas = ["IsaacRobotAPI"]
+)
+{
+    prepend rel isaac:physics:robotJoints = [
+        </DES1_2_URDF/Physics/root_joint>,
+        </DES1_2_URDF/Physics/yaw_servo_gear_joint>,
+        </DES1_2_URDF/Physics/yaw_head_gear_joint>,
+        </DES1_2_URDF/Physics/yaw_joint>,
+        </DES1_2_URDF/Physics/pitch_gear_joint>,
+        </DES1_2_URDF/Physics/pitch_joint>,
+        </DES1_2_URDF/Physics/roll_gear_joint>,
+        </DES1_2_URDF/Physics/roll_joint>,
+    ]
+    prepend rel isaac:physics:robotLinks = [
+        </DES1_2_URDF/Geometry/base_link>,
+        </DES1_2_URDF/Geometry/base_link/spur_gear_20_servo_1>,
+        </DES1_2_URDF/Geometry/base_link/spur_gear_20_head_1>,
+        </DES1_2_URDF/Geometry/base_link/yaw_link_1>,
+        </DES1_2_URDF/Geometry/base_link/yaw_link_1/cut_spur_gear_32_1>,
+        </DES1_2_URDF/Geometry/base_link/yaw_link_1/pitch_link_1>,
+        </DES1_2_URDF/Geometry/base_link/yaw_link_1/pitch_link_1/spur_gear_19_1>,
+        </DES1_2_URDF/Geometry/base_link/yaw_link_1/pitch_link_1/roll_link_1>,
+    ]
+    token isaac:robotType = "Default"
+
+    over "Geometry"
+    {
+        over "base_link" (
+            prepend apiSchemas = ["IsaacLinkAPI"]
+        )
+        {
+            over "spur_gear_20_servo_1" (
+                prepend apiSchemas = ["IsaacLinkAPI"]
+            )
+            {
+            }
+
+            over "spur_gear_20_head_1" (
+                prepend apiSchemas = ["IsaacLinkAPI"]
+            )
+            {
+            }
+
+            over "yaw_link_1" (
+                prepend apiSchemas = ["IsaacLinkAPI"]
+            )
+            {
+                over "cut_spur_gear_32_1" (
+                    prepend apiSchemas = ["IsaacLinkAPI"]
+                )
+                {
+                }
+
+                over "pitch_link_1" (
+                    prepend apiSchemas = ["IsaacLinkAPI"]
+                )
+                {
+                    over "spur_gear_19_1" (
+                        prepend apiSchemas = ["IsaacLinkAPI"]
+                    )
+                    {
+                    }
+
+                    over "roll_link_1" (
+                        prepend apiSchemas = ["IsaacLinkAPI"]
+                    )
+                    {
+                    }
+                }
+            }
+        }
+    }
+
+    over "Physics"
+    {
+        over "root_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "yaw_servo_gear_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "yaw_head_gear_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "yaw_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "pitch_gear_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "pitch_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "roll_gear_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "roll_joint" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+    }
+}
+

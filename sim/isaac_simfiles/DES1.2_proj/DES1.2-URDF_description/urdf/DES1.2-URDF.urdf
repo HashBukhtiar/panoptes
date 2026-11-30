@@ -1,0 +1,212 @@
+<?xml version="1.0" ?>
+<robot name="DES1_2_URDF">
+
+  <material name="silver">
+    <color rgba="0.75 0.75 0.75 1.0"/>
+  </material>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+      <mass value="1.034355"/>
+      <inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0.0" iyz="0.0" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="spur_gear_20_servo_1">
+    <inertial>
+      <origin xyz="-3.0483519804919146e-07 -1.0540255546143129e-07 0.003500000000000003" rpy="0 0 0"/>
+      <mass value="0.015291755983060797"/>
+      <inertia ixx="1e-06" iyy="1e-06" izz="1e-06" ixy="0.0" iyz="0.0" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.019465 -0.063368 -0.06" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/spur_gear_20_servo_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+  </link>
+
+  <link name="spur_gear_20_head_1">
+    <inertial>
+      <origin xyz="1.5378326618061726e-07 -1.103395502327631e-07 -0.007385354224102414" rpy="0 0 0"/>
+      <mass value="0.015619623164718157"/>
+      <inertia ixx="1e-06" iyy="1e-06" izz="1e-06" ixy="0.0" iyz="0.0" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.000238 -0.068873 -0.0708" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/spur_gear_20_head_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+  </link>
+
+  <link name="yaw_link_1">
+    <inertial>
+      <origin xyz="-0.005326625901467066 -0.02072991226962724 0.020538942138314142" rpy="0 0 0"/>
+      <mass value="0.6114673177418481"/>
+      <inertia ixx="0.000805" iyy="0.000231" izz="0.000846" ixy="-7.6e-05" iyz="6.8e-05" ixz="1e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.025535 -0.053518 -0.06" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/yaw_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.025535 -0.053518 -0.06" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/yaw_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="cut_spur_gear_32_1">
+    <inertial>
+      <origin xyz="0.0018459803082476233 0.0043461323574063605 0.0036629378569240784" rpy="0 0 0"/>
+      <mass value="0.019486674244997046"/>
+      <inertia ixx="1e-06" iyy="2e-06" izz="1e-06" ixy="0.0" iyz="0.0" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.00556 -0.020018 -0.0855" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/cut_spur_gear_32_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+  </link>
+
+  <link name="pitch_link_1">
+    <inertial>
+      <origin xyz="-0.0024866480343309766 0.03498795486485329 0.005435268085037553" rpy="0 0 0"/>
+      <mass value="0.5116456248560625"/>
+      <inertia ixx="0.000221" iyy="0.000107" izz="0.000216" ixy="5e-06" iyz="-5e-06" ixz="-5e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.025535 -0.018518 -0.1105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/pitch_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.025535 -0.018518 -0.1105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/pitch_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="spur_gear_19_1">
+    <inertial>
+      <origin xyz="0.003999695164804612 -1.053840552045493e-07 -2.3505911106447286e-10" rpy="0 0 0"/>
+      <mass value="0.015672046641038308"/>
+      <inertia ixx="1e-06" iyy="1e-06" izz="1e-06" ixy="0.0" iyz="0.0" ixz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.042035 -0.065118 -0.1105" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/spur_gear_19_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+  </link>
+
+  <link name="roll_link_1">
+    <inertial>
+      <origin xyz="-0.013964910859778659 0.0035468925821246777 0.07236907884764682" rpy="0 0 0"/>
+      <mass value="0.932384362333764"/>
+      <inertia ixx="0.001717" iyy="0.001097" izz="0.000748" ixy="9e-06" iyz="-6.3e-05" ixz="2.9e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.042035 -0.055268 -0.137244" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/roll_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.042035 -0.055268 -0.137244" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://DES1.2-URDF_description/meshes/roll_link_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="yaw_servo_gear_joint" type="continuous">
+    <origin xyz="-0.019465 0.063368 0.06" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="spur_gear_20_servo_1"/>
+    <axis xyz="0.0 0.0 1.0"/>
+    <limit effort="100" velocity="100"/>
+    <mimic joint="yaw_joint" multiplier="1.0" offset="0.0"/>
+  </joint>
+
+  <joint name="yaw_head_gear_joint" type="continuous">
+    <origin xyz="-0.000238 0.068873 0.0708" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="spur_gear_20_head_1"/>
+    <axis xyz="0.0 0.0 1.0"/>
+    <limit effort="100" velocity="100"/>
+    <mimic joint="yaw_joint" multiplier="-1.0" offset="0.0"/>
+  </joint>
+
+  <joint name="yaw_joint" type="continuous">
+    <origin xyz="0.025535 0.053518 0.06" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="yaw_link_1"/>
+    <axis xyz="0.0 0.0 -1.0"/>
+    <limit effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="pitch_gear_joint" type="continuous">
+    <origin xyz="-0.019975 -0.0335 0.0255" rpy="0 0 0"/>
+    <parent link="yaw_link_1"/>
+    <child link="cut_spur_gear_32_1"/>
+    <axis xyz="0.0 1.0 0.0"/>
+    <limit effort="100" velocity="100"/>
+    <mimic joint="pitch_joint" multiplier="-1.0" offset="0.0"/>
+  </joint>
+
+  <joint name="pitch_joint" type="continuous">
+    <origin xyz="0.0 -0.035 0.0505" rpy="0 0 0"/>
+    <parent link="yaw_link_1"/>
+    <child link="pitch_link_1"/>
+    <axis xyz="0.0 1.0 0.0"/>
+    <limit effort="100" velocity="100"/>
+  </joint>
+
+  <joint name="roll_gear_joint" type="continuous">
+    <origin xyz="0.0165 0.0466 0.0" rpy="0 0 0"/>
+    <parent link="pitch_link_1"/>
+    <child link="spur_gear_19_1"/>
+    <axis xyz="1.0 0.0 0.0"/>
+    <limit effort="100" velocity="100"/>
+    <mimic joint="roll_joint" multiplier="1.0" offset="0.0"/>
+  </joint>
+
+  <joint name="roll_joint" type="continuous">
+    <origin xyz="0.0165 0.03675 0.026744" rpy="0 0 0"/>
+    <parent link="pitch_link_1"/>
+    <child link="roll_link_1"/>
+    <axis xyz="-1.0 0.0 0.0"/>
+    <limit effort="100" velocity="100"/>
+  </joint>
+
+</robot>
