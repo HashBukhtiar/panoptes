@@ -132,36 +132,44 @@ Run the tests:
 
 The optional demo executables in `demo/` provide synthetic operator and actuator nodes for end-to-end testing. They are not built by default.
 
-Build the package with the demo using the project script:
+### Setup
+
+Build the package with the demo using the project script, then source the workspace in every terminal:
 
 ```bash
 source scripts/setup.sh lyrical
 source scripts/build.sh motion_control --demo
 ```
 
-Run the motion control node and the two demo nodes in separate terminals:
+Both dummy nodes take a `test_mode` parameter:
 
-```bash
-ros2 run motion_control motion_control_node
-ros2 run motion_control dummy_operator --ros-args -p version:=<valid, invalid, old>
-ros2 run motion_control dummy_actuator --ros-args -p version:=<valid, invalid, old>
-```
+- `nominal` (default): always publishes valid data.
+- `stress_test`: also publishes bad data.
 
-`dummy_operator` publishes continuously changing absolute camera orientation commands on `camera_orientation_command`. `dummy_actuator` subscribes to `joint_command` and publishes the resulting positions as `joint_state`.
-
-The `version` parameter controls the test scenario:
-
-- `valid`: Publishes valid commands and joint states.
-- `invalid`: Temporarily publishes a `NaN` command or joint-state value to test input validation.
-- `old`: Publishes commands or joint states with timestamps one second in the past to test stale-data handling.
-
-Finally, `demo/visualizer.py` subscribes to `joint_command` and plots the yaw, pitch, and roll positions over a rolling 10-second window. The plot runs for 15 seconds.
-
-After building and sourcing the workspace, run the visualizer in a separate terminal:
+`demo/visualizer.py` plots `joint_command` against `camera_orientation_command` and `joint_command` against `joint_state`. Set it up once:
 
 ```bash
 cd src/motion_control/demo/
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
+```
+
+Run each command below in its own terminal, in the order listed.
+
+### Demo 1: perfect joint state, varying camera command
+
+```bash
+ros2 run motion_control dummy_actuator
+ros2 run motion_control dummy_operator --ros-args -p test_mode:=stress_test
+ros2 run motion_control motion_control_node
+python3 visualizer.py
+```
+
+### Demo 2: perfect camera command, varying joint state
+
+```bash
+ros2 run motion_control dummy_operator
+ros2 run motion_control dummy_actuator --ros-args -p test_mode:=stress_test
+ros2 run motion_control motion_control_node
 python3 visualizer.py
 ```
