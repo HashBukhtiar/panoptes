@@ -9,9 +9,4 @@ source "/opt/ros/$ROS_DISTRO/setup.bash" || {
     return 1
 }
 
-source install/setup.bash || {
-    echo "Failed to source workspace."
-    return 1
-}
-
-echo "ROS 2 ($ROS_DISTRO) and workspace sourced."
+echo "ROS 2 ($ROS_DISTRO) sourced."

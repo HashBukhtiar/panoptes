@@ -1,18 +1,30 @@
 #!/bin/bash
 
-# Usage: `./scripts/build.sh [package_name]`
+# Usage: `source scripts/build.sh [package_name] [--demo]`
 
-source /opt/ros/lyrical/setup.bash
+PACKAGE=""
+BUILD_DEMO=OFF
 
-if [ -z "$1" ]; then
-    colcon build --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+for arg in "$@"; do
+    if [ "$arg" = "--demo" ]; then
+        BUILD_DEMO=ON
+    else
+        PACKAGE="$arg"
+    fi
+done
+
+CMAKE_ARGS=(-DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_DEMO="$BUILD_DEMO")
+
+if [ -z "$PACKAGE" ]; then
+    colcon build --cmake-args "${CMAKE_ARGS[@]}"
 else
-    colcon build --packages-up-to "$1" --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    colcon build --packages-up-to "$PACKAGE" --cmake-args "${CMAKE_ARGS[@]}"
 fi
 
 if [ $? -eq 0 ]; then
-    echo "Build complete. If you added a new package, you must run 'source scripts/setup.sh' after to re-source your workspace"
+    source install/setup.bash
+    echo "Build complete. Workspace sourced."
 else
     echo "Build failed."
-    exit 1
+    return 1
 fi
