@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(motion_control)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
@@ -13,6 +16,20 @@ find_package(rclcpp REQUIRED)
 find_package(interfaces REQUIRED)
 find_package(kinematics REQUIRED)
 find_package(sensor_msgs REQUIRED)
+
+function(panoptes_target_dependencies target)
+    if(COMMAND ament_target_dependencies)
+        ament_target_dependencies(${target} ${ARGN})
+    else()
+        foreach(dependency IN LISTS ARGN)
+            if(DEFINED ${dependency}_TARGETS AND ${dependency}_TARGETS)
+                target_link_libraries(${target} ${${dependency}_TARGETS})
+            else()
+                target_link_libraries(${target} ${dependency}::${dependency})
+            endif()
+        endforeach()
+    endif()
+endfunction()
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -31,29 +48,18 @@ add_executable(motion_control_node
   src/motion_control_node.cpp
 )
 target_include_directories(motion_control_node PRIVATE include)
-target_link_libraries(motion_control_node PRIVATE
-  rclcpp::rclcpp
-  ${interfaces_TARGETS}
-  kinematics::kinematics
-  sensor_msgs::sensor_msgs
-)
+target_link_libraries(motion_control_node kinematics::kinematics)
+panoptes_target_dependencies(motion_control_node rclcpp sensor_msgs interfaces)
 
 install(TARGETS motion_control_node DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_DEMO)
     add_executable(dummy_operator demo/dummy_operator.cpp)
-    target_link_libraries(dummy_operator PRIVATE
-        rclcpp::rclcpp
-        ${interfaces_TARGETS}
-    )
+    panoptes_target_dependencies(dummy_operator rclcpp interfaces)
 
     add_executable(dummy_actuator demo/dummy_actuator.cpp)
-    target_link_libraries(dummy_actuator PRIVATE
-        rclcpp::rclcpp
-        ${interfaces_TARGETS}
-        sensor_msgs::sensor_msgs
-    )
+    panoptes_target_dependencies(dummy_actuator rclcpp sensor_msgs interfaces)
 
     install(TARGETS
         dummy_operator
@@ -86,11 +92,7 @@ if(BUILD_TESTING)
         ${KINEMATICS_INCLUDE_DIRS}
         ${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures
     )
-    target_link_libraries(test_motion_control_pubsub
-        rclcpp::rclcpp
-        ${sensor_msgs_TARGETS}
-        ${interfaces_TARGETS}
-    )
+    panoptes_target_dependencies(test_motion_control_pubsub rclcpp sensor_msgs interfaces)
 
     # test_motion_control_fault
     ament_add_gtest(test_motion_control_fault
@@ -103,11 +105,7 @@ if(BUILD_TESTING)
         ${KINEMATICS_INCLUDE_DIRS}
         ${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures
     )
-    target_link_libraries(test_motion_control_fault
-        rclcpp::rclcpp
-        ${sensor_msgs_TARGETS}
-        ${interfaces_TARGETS}
-    )
+    panoptes_target_dependencies(test_motion_control_fault rclcpp sensor_msgs interfaces)
 
     # test_motion_control_state
     ament_add_gtest(test_motion_control_state
@@ -120,11 +118,7 @@ if(BUILD_TESTING)
         ${KINEMATICS_INCLUDE_DIRS}
         ${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures
     )
-    target_link_libraries(test_motion_control_state
-        rclcpp::rclcpp
-        ${sensor_msgs_TARGETS}
-        ${interfaces_TARGETS}
-    )
+    panoptes_target_dependencies(test_motion_control_state rclcpp sensor_msgs interfaces)
 endif()
 
 ament_package()
