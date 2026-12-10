@@ -53,8 +53,10 @@ class MotionControlNode : public rclcpp::Node {
 
     /* Configuration - hardware limits */
     const double MAX_SPEED_RAD_S_ = declare_and_get("max_speed_rad_s", 0.5);
-    const std::vector<double> JOINT_MIN_RAD_ = declare_and_get_vec("joint_min_rad", {-1.57, -1.57});
-    const std::vector<double> JOINT_MAX_RAD_ = declare_and_get_vec("joint_max_rad", {1.57, 1.57});
+    const std::vector<double> JOINT_MIN_RAD_ =
+        declare_and_get_vec("joint_min_rad", {-1.57, -1.57, -1.57});
+    const std::vector<double> JOINT_MAX_RAD_ =
+        declare_and_get_vec("joint_max_rad", {1.57, 1.57, 1.57});
     const std::vector<double> CAMERA_MIN_RAD_ =
         declare_and_get_vec("camera_min_rad", {-1.57, -1.57, -1.57});
     const std::vector<double> CAMERA_MAX_RAD_ =

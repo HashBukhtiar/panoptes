@@ -10,6 +10,7 @@ int main(int argc, char* argv[]) {
     RCLCPP_INFO(logger, "Initializing motion_control node...");
     rclcpp::spin(std::make_shared<MotionControlNode>());
 
+    RCLCPP_INFO(logger, "Shutting down motion_control node...");
     rclcpp::shutdown();
     return 0;
 }
